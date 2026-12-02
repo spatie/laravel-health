@@ -11,5 +11,5 @@ return [
 
     'health_results' => 'نتائج الصحة',
 
-    'check_results_from' => 'التحقق من النتائج من',
+    'check_results_from' => 'نتائج التحقق من',
 ];
