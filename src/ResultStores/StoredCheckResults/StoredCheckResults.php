@@ -30,7 +30,8 @@ class StoredCheckResults
                 $lineProperties['meta'] ?? [],
             ))
             ->unique('name')
-            ->sortBy(fn (StoredCheckResult $result) => strtolower($result->label));
+            ->sortBy(fn (StoredCheckResult $result) => strtolower($result->label))
+            ->values();
 
         return new self(
             finishedAt: (new DateTime)->setTimestamp($properties['finishedAt']),
