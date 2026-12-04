@@ -62,6 +62,21 @@ it('has a method to check if all checks are good', function () {
     expect($storedCheckResults->allChecksOk())->toBeTrue();
 });
 
+it('keeps the check results a json list after reading them back', function () {
+    $json = json_encode([
+        'finishedAt' => 1700000000,
+        'checkResults' => [
+            ['name' => 'Zeta', 'label' => 'Zeta', 'status' => 'ok'],
+            ['name' => 'Alpha', 'label' => 'Alpha', 'status' => 'ok'],
+        ],
+    ]);
+
+    $decoded = json_decode(StoredCheckResults::fromJson($json)->toJson());
+
+    expect($decoded->checkResults)->toBeArray();
+    expect(array_column($decoded->checkResults, 'name'))->toBe(['Alpha', 'Zeta']);
+});
+
 function makeStoredCheckResultWithStatus(Status $status): StoredCheckResult
 {
     return StoredCheckResult::make(
