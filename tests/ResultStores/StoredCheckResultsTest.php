@@ -71,10 +71,10 @@ it('keeps the check results a json list after reading them back', function () {
         ],
     ]);
 
-    $decoded = json_decode(StoredCheckResults::fromJson($json)->toJson(), true);
+    $decoded = json_decode(StoredCheckResults::fromJson($json)->toJson());
 
-    expect(array_is_list($decoded['checkResults']))->toBeTrue();
-    expect(array_column($decoded['checkResults'], 'name'))->toBe(['Alpha', 'Zeta']);
+    expect($decoded->checkResults)->toBeArray();
+    expect(array_column($decoded->checkResults, 'name'))->toBe(['Alpha', 'Zeta']);
 });
 
 function makeStoredCheckResultWithStatus(Status $status): StoredCheckResult

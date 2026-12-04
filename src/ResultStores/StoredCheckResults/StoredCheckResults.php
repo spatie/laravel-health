@@ -30,8 +30,7 @@ class StoredCheckResults
                 $lineProperties['meta'] ?? [],
             ))
             ->unique('name')
-            ->sortBy(fn (StoredCheckResult $result) => strtolower($result->label))
-            ->values();
+            ->sortBy(fn (StoredCheckResult $result) => strtolower($result->label));
 
         return new self(
             finishedAt: (new DateTime)->setTimestamp($properties['finishedAt']),
@@ -94,7 +93,7 @@ class StoredCheckResults
     {
         return (string) json_encode([
             'finishedAt' => $this->finishedAt->getTimestamp(),
-            'checkResults' => $this->storedCheckResults->map(fn (StoredCheckResult $line) => $line->toArray()),
+            'checkResults' => $this->storedCheckResults->map(fn (StoredCheckResult $line) => $line->toArray())->values(),
         ]);
     }
 }
