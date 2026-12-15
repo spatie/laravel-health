@@ -2,6 +2,21 @@
 
 All notable changes to `laravel-health` will be documented in this file.
 
+## 1.42.1 - 2026-12-15
+
+### Fixed
+
+- Update frontend build dependencies `cross-spawn` to 7.1.2, `yaml` to 2.9.1, and `postcss-selector-parser` to 6.1.6 to address their reported security advisories in [#341](https://github.com/spatie/laravel-health/pull/341). Thanks to @MarjovanLier.
+- Fix CI cluster startup with Redis 8.12.2 by explicitly allowing the non-TLS cluster bus inside the isolated CI service network, and pin the Redis image version.
+
+### Compatibility
+
+This patch is based on 1.42.0 and includes only those dependency updates and the Redis CI fix. PHP `^8.2` and Laravel `^11.0|^12.0|^13.0` requirements remain unchanged. It excludes unreleased support changes and features on main. The shipped health-page stylesheet and Blade views are unchanged; rebuilding with the old and new frontend lockfiles produces identical CSS.
+
+`npm audit` confirms that the three updated packages have no remaining reported advisories. Existing moderate advisories in the development-only `glob`/`minimatch` dependency path remain outside this patch.
+
+**Full changelog**: https://github.com/spatie/laravel-health/compare/1.42.0...1.42.1
+
 ## 1.42.0 - 2026-11-16
 
 ### Added
