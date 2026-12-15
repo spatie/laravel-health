@@ -38,7 +38,7 @@ jobs:
           - 3306
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
       redis:
-        image: redis
+        image: redis:8.12.2
         ports:
           - 6379:6379
           - 7000:7000
@@ -61,7 +61,7 @@ jobs:
         run: |
           docker exec "${{ job.services.redis.id }}" sh -ec '
             for port in 7000 7001 7002; do
-              redis-server --port "$port" --cluster-enabled yes --cluster-config-file "/tmp/nodes-$port.conf" --cluster-announce-ip 127.0.0.1 --daemonize yes --save "" --appendonly no
+              redis-server --port "$port" --cluster-enabled yes --cluster-bus-port-protected-mode no --cluster-config-file "/tmp/nodes-$port.conf" --cluster-announce-ip 127.0.0.1 --daemonize yes --save "" --appendonly no
               attempts=0
               until redis-cli -p "$port" ping | grep -qx PONG; do
                 attempts=$((attempts + 1))
