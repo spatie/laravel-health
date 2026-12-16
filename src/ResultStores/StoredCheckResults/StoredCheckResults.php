@@ -93,7 +93,7 @@ class StoredCheckResults
     {
         return (string) json_encode([
             'finishedAt' => $this->finishedAt->getTimestamp(),
-            'checkResults' => $this->storedCheckResults->map(fn (StoredCheckResult $line) => $line->toArray()),
+            'checkResults' => $this->storedCheckResults->map(fn (StoredCheckResult $line) => $line->toArray())->values(),
         ]);
     }
 }
