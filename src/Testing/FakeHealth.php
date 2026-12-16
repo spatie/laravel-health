@@ -32,7 +32,6 @@ class FakeHealth extends Health
      */
     protected function buildFakeCheck(Check $decoratedCheck, Result|FakeValues|Closure $result): FakeCheck
     {
-        // @phpstan-ignore-next-line
         $result = FakeValues::from(value($result, $decoratedCheck));
 
         return FakeCheck::new()->fake($decoratedCheck, $result);
