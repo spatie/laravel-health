@@ -2,6 +2,21 @@
 
 All notable changes to `laravel-health` will be documented in this file.
 
+## 1.42.2 - 2026-12-16
+
+### Fixed
+
+- Keep `checkResults` a JSON array after reading and sorting stored results. Thanks to @manch1915 (Levon Oganesian) for [#340](https://github.com/spatie/laravel-health/pull/340).
+- Remove an obsolete PHPStan ignore comment.
+
+### Compatibility
+
+This patch is based on 1.42.1 and includes only #340 and its changelog entry. PHP `^8.2` and Laravel `^11.0|^12.0|^13.0` requirements remain unchanged. Unreleased compatibility changes on main are excluded.
+
+All seven release-branch test jobs, PHPStan, and styling checks passed before publishing.
+
+**Full changelog**: https://github.com/spatie/laravel-health/compare/1.42.1...1.42.2
+
 ## 1.42.1 - 2026-12-15
 
 ### Fixed
