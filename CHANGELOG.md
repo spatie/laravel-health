@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-health` will be documented in this file.
 
+## 1.42.2 - 2026-12-16
+
+### Fixed
+
+- Keep `checkResults` a JSON array after reading and sorting stored results. Thanks to @manch1915 for [#340](https://github.com/spatie/laravel-health/pull/340).
+- Remove an obsolete PHPStan ignore comment.
+
+This patch is based on 1.42.1 and includes only #340 and this changelog entry. PHP `^8.2` and Laravel `^11.0|^12.0|^13.0` requirements remain unchanged.
+
+**Full changelog**: https://github.com/spatie/laravel-health/compare/1.42.1...1.42.2
+
 ## 1.40.5 - 2026-11-04
 
 Fix failAfterMinutes() when a cache store refuses to unserialize date objects.
