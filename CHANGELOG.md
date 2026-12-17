@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-health` will be documented in this file.
 
+## 1.42.3 - 2026-12-17
+
+### Fixed
+
+- Pass filesystem names to `df` as a single argument so disk space checks handle spaces and shell metacharacters literally. Thanks to @codemaster844 for [#342](https://github.com/spatie/laravel-health/pull/342).
+- Cover spaces, single and double quotes, shell metacharacters, and newlines with regression tests.
+
+This patch is based on 1.42.2 and includes only #342, its regression tests, and this changelog entry. PHP `^8.2` and Laravel `^11.0|^12.0|^13.0` requirements remain unchanged.
+
+**Full changelog**: https://github.com/spatie/laravel-health/compare/1.42.2...1.42.3
+
 ## 1.42.2 - 2026-12-16
 
 ### Fixed
