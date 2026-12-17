@@ -61,3 +61,17 @@ it('can report the real disk space used', function () {
 
     expect($result->meta['disk_space_used_percentage'])->between(0, 100);
 });
+
+it('can report the real disk space used for a filesystem name with a space', function () {
+    $directory = sys_get_temp_dir().'/disk space '.uniqid();
+
+    mkdir($directory);
+
+    try {
+        $result = UsedDiskSpaceCheck::new()->filesystemName($directory)->run();
+    } finally {
+        rmdir($directory);
+    }
+
+    expect($result->meta['disk_space_used_percentage'])->between(0, 100);
+});
