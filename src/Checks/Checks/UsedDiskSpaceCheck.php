@@ -57,7 +57,7 @@ class UsedDiskSpaceCheck extends Check
 
     protected function getDiskUsagePercentage(): int
     {
-        $process = Process::fromShellCommandline('df -P '.($this->filesystemName ?: '.'));
+        $process = new Process(['df', '-P', $this->filesystemName ?: '.']);
 
         $process->run();
 

@@ -61,3 +61,23 @@ it('can report the real disk space used', function () {
 
     expect($result->meta['disk_space_used_percentage'])->between(0, 100);
 });
+
+it('can report the real disk space used for a filesystem name containing special characters', function (string $name) {
+    $directory = sys_get_temp_dir().'/'.$name.' '.uniqid();
+
+    mkdir($directory);
+
+    try {
+        $result = UsedDiskSpaceCheck::new()->filesystemName($directory)->run();
+    } finally {
+        rmdir($directory);
+    }
+
+    expect($result->meta['disk_space_used_percentage'])->between(0, 100);
+})->with([
+    'spaces' => 'disk space',
+    'single quote' => "disk's space",
+    'double quotes' => 'disk "space"',
+    'shell metacharacters' => 'disk $(printf unexpected) `printf unexpected` ; & * [x] ?',
+    'newline' => "disk\nspace",
+]);
