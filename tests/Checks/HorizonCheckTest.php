@@ -64,21 +64,32 @@ it('falls back to config heartbeat url when no url is explicitly set', function 
     });
 });
 
-it('sends a POST heartbeat with an empty body when configured', function () {
+it('sends a POST heartbeat with an empty body when configured', function (string $method, ?string $heartbeatUrl) {
     Http::fake();
     config()->set('health.horizon.heartbeat_url', 'https://example.com/config-heartbeat');
-    config()->set('health.horizon.heartbeat_method', 'POST');
+    config()->set('health.horizon.heartbeat_method', $method);
 
     $this->fakeHorizonStatus('running');
 
-    expect(HorizonCheck::new()->run()->status)->toBe(Status::ok());
+    $check = HorizonCheck::new();
 
-    Http::assertSent(function ($request) {
-        return $request->url() === 'https://example.com/config-heartbeat'
+    if ($heartbeatUrl) {
+        $check->heartbeatUrl($heartbeatUrl);
+    }
+
+    expect($check->run()->status)->toBe(Status::ok());
+
+    Http::assertSentCount(1);
+    Http::assertSent(function ($request) use ($heartbeatUrl) {
+        return $request->url() === ($heartbeatUrl ?? 'https://example.com/config-heartbeat')
             && $request->method() === 'POST'
             && $request->body() === '';
     });
-});
+})->with([
+    'configured URL' => ['POST', null],
+    'explicit URL' => ['POST', 'https://example.com/explicit-heartbeat'],
+    'lowercase method' => ['post', null],
+]);
 
 it('does not ping when heartbeat url is not set and no config fallback exists', function () {
     Http::fake();
