@@ -5,16 +5,19 @@ weight: 3
 
 When using the `Spatie\Health\ResultStores\EloquentHealthResultStore` result store the latest check results will be written to the database. The advantage of stores results in the database, is that you can build up the history of your results. The downside is that, if your database is down, no results can be written.
 
-In the `health` config file, the store can be configured in the `health_stores` key like this:
+In the `health` config file, the store can be configured in the `result_stores` key like this:
 
 ```php
+use Spatie\Health\ResultStores\EloquentHealthResultStore;
+
 return [
     'result_stores' => [
         EloquentHealthResultStore::class,
     ],
+];
 ```
 
-The results will be written in the `health_check_result_history_items` table. All field names should be self-explanatory. Using the `App\Spatie\Models\HealthCheckResultHistoryItem` model, you can easily query all results.
+The results will be written in the `health_check_result_history_items` table. All field names should be self-explanatory. Using the `Spatie\Health\Models\HealthCheckResultHistoryItem` model, you can easily query all results.
 
 ## Using a custom model
 
@@ -27,6 +30,7 @@ return [
             'model' => App\Models\CustomHealthCheckResultModel::class,
         ],
     ],
+];
 ```
 
 ## Pruning the results table

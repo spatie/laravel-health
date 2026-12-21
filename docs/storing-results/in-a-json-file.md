@@ -5,9 +5,11 @@ weight: 2
 
 When using the `Spatie\Health\ResultStores\JsonFileHealthResultStore` result store the latest check results will be written to a JSON file. 
 
-In the `health` config file, the store can be configured in the `health_stores` key like this:
+In the `health` config file, the store can be configured in the `result_stores` key like this:
 
 ```php
+use Spatie\Health\ResultStores\JsonFileHealthResultStore;
+
 return [
     'result_stores' => [
         JsonFileHealthResultStore::class => [
@@ -15,6 +17,7 @@ return [
             'path' => 'health.json',
         ],
     ],
+];
 ```
 
 The `disk` key can be set to any of the disks you configured in `config/filesystems.php`. Using an external disk, like `s3`, has the benefit that, should your application go down, you can still see the latest results via an S3 url. In case your app is fully down, external services monitoring your health file, should notice that the `finishedAt` key in the contents will not be updated anymore.
