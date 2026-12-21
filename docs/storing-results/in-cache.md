@@ -8,6 +8,8 @@ When using the `Spatie\Health\ResultStores\CacheHealthResultStore` result store 
 In the `health` config file, the store can be configured in the `result_stores` key like this:
 
 ```php
+use Spatie\Health\ResultStores\CacheHealthResultStore;
+
 return [
     'result_stores' => [
         CacheHealthResultStore::class => [

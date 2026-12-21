@@ -8,6 +8,8 @@ When using the `Spatie\Health\ResultStores\EloquentHealthResultStore` result sto
 In the `health` config file, the store can be configured in the `result_stores` key like this:
 
 ```php
+use Spatie\Health\ResultStores\EloquentHealthResultStore;
+
 return [
     'result_stores' => [
         EloquentHealthResultStore::class,
