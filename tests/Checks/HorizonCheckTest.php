@@ -45,7 +45,8 @@ it('pings heartbeat url when explicitly set', function () {
         ->run();
 
     Http::assertSent(function ($request) {
-        return $request->url() === 'https://example.com/explicit-heartbeat';
+        return $request->url() === 'https://example.com/explicit-heartbeat'
+            && $request->method() === 'GET';
     });
 });
 
@@ -60,6 +61,22 @@ it('falls back to config heartbeat url when no url is explicitly set', function 
 
     Http::assertSent(function ($request) {
         return $request->url() === 'https://example.com/config-heartbeat';
+    });
+});
+
+it('sends a POST heartbeat with an empty body when configured', function () {
+    Http::fake();
+    config()->set('health.horizon.heartbeat_url', 'https://example.com/config-heartbeat');
+    config()->set('health.horizon.heartbeat_method', 'POST');
+
+    $this->fakeHorizonStatus('running');
+
+    expect(HorizonCheck::new()->run()->status)->toBe(Status::ok());
+
+    Http::assertSent(function ($request) {
+        return $request->url() === 'https://example.com/config-heartbeat'
+            && $request->method() === 'POST'
+            && $request->body() === '';
     });
 });
 

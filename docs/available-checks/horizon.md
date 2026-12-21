@@ -52,6 +52,18 @@ Health::checks([
 
 When this URL is set in either of the methods above, it will automatically be pinged each time the health checks run via the `RunHealthChecksCommand` in your scheduler at the frequency you've configured.
 
+### Choosing the HTTP method
+
+Horizon sends heartbeat requests using `GET` by default. If your monitoring service requires a `POST` request, set the following environment variable.
+
+```env
+HORIZON_HEARTBEAT_METHOD=POST
+```
+
+The `POST` request has an empty body.
+
+If you published `config/health.php` before this option was added, add `'heartbeat_method' => env('HORIZON_HEARTBEAT_METHOD', 'GET')` to its `horizon` array.
+
 ### Advanced Configuration
 
 For more control, you can set the timeout and retry times in your check registration:

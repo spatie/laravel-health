@@ -27,10 +27,15 @@ trait Pingable
         try {
             Http::timeout($this->timeout)
                 ->retry($this->retryTimes)
-                ->get($url);
+                ->send($this->pingRequestMethod(), $url);
         } catch (\Exception $e) {
             Log::error('Failed to ping health check URL: '.$e->getMessage());
         }
+    }
+
+    protected function pingRequestMethod(): string
+    {
+        return 'GET';
     }
 
     protected function isValidUrl(string $url): bool
