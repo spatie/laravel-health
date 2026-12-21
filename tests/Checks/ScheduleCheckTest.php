@@ -65,6 +65,7 @@ it('rounds minutes in failure message', function () {
 it('pings heartbeat url when configured', function () {
     Http::fake();
     config()->set('health.schedule.heartbeat_url', 'https://example.com/heartbeat');
+    config()->set('health.horizon.heartbeat_method', 'POST');
 
     artisan(ScheduleCheckHeartbeatCommand::class)->assertSuccessful();
 
@@ -72,7 +73,8 @@ it('pings heartbeat url when configured', function () {
     expect($result->status)->toBe(Status::ok());
 
     Http::assertSent(function ($request) {
-        return $request->url() === 'https://example.com/heartbeat';
+        return $request->url() === 'https://example.com/heartbeat'
+            && $request->method() === 'GET';
     });
 });
 

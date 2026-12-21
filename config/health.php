@@ -132,6 +132,7 @@ return [
      */
     'horizon' => [
         'heartbeat_url' => env('HORIZON_HEARTBEAT_URL'),
+        'heartbeat_method' => env('HORIZON_HEARTBEAT_METHOD', 'GET'),
     ],
 
     /*
