@@ -2,6 +2,19 @@
 
 All notable changes to `laravel-health` will be documented in this file.
 
+## 1.43.0 - 2026-12-21
+
+### Added
+
+- Allow Horizon heartbeats to use POST by setting `HORIZON_HEARTBEAT_METHOD=POST`. GET remains the default, and POST requests have an empty body.
+- Document the setting and cover configured URLs, explicit URLs, lowercase methods, and unchanged scheduler heartbeat behavior.
+
+Thanks to @pm-consultancy for [#344](https://github.com/spatie/laravel-health/pull/344).
+
+This release is based on 1.42.3 and includes only #344, its review tests, the related PHPStan baseline update, and this changelog entry. PHP `^8.2` and Laravel `^11.0|^12.0|^13.0` requirements remain unchanged.
+
+**Full changelog**: https://github.com/spatie/laravel-health/compare/1.42.3...1.43.0
+
 ## 1.42.3 - 2026-12-17
 
 ### Fixed
