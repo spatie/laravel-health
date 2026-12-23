@@ -78,6 +78,28 @@ it('pings heartbeat url when configured', function () {
     });
 });
 
+it('sends an empty POST heartbeat only while the schedule heartbeat is current', function () {
+    Http::fake();
+    config()->set('health.schedule.heartbeat_url', 'https://example.com/heartbeat');
+    config()->set('health.schedule.heartbeat_method', 'POST');
+
+    artisan(ScheduleCheckHeartbeatCommand::class)->assertSuccessful();
+
+    expect($this->scheduleCheck->run()->status)->toBe(Status::ok());
+
+    Http::assertSent(function ($request) {
+        return $request->url() === 'https://example.com/heartbeat'
+            && $request->method() === 'POST'
+            && $request->body() === '';
+    });
+
+    testTime()->addMinutes(2);
+
+    expect($this->scheduleCheck->run()->status)->toBe(Status::failed());
+
+    Http::assertSentCount(1);
+});
+
 it('does not ping heartbeat url when not configured', function () {
     Http::fake();
     config()->set('health.schedule.heartbeat_url', null);

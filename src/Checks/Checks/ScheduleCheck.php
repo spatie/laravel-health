@@ -49,6 +49,11 @@ class ScheduleCheck extends Check
         return $this->cacheKey;
     }
 
+    protected function pingRequestMethod(): string
+    {
+        return (string) config('health.schedule.heartbeat_method', 'GET');
+    }
+
     public function run(): Result
     {
         $result = Result::make()->ok();
