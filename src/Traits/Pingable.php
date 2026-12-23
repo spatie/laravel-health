@@ -25,9 +25,15 @@ trait Pingable
         }
 
         try {
+            $method = strtoupper($this->pingRequestMethod());
+
+            if (! in_array($method, ['GET', 'POST'], true)) {
+                throw new InvalidArgumentException('The heartbeat method must be GET or POST.');
+            }
+
             Http::timeout($this->timeout)
                 ->retry($this->retryTimes)
-                ->send($this->pingRequestMethod(), $url);
+                ->send($method, $url);
         } catch (\Exception $e) {
             Log::error('Failed to ping health check URL: '.$e->getMessage());
         }

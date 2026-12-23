@@ -3,7 +3,6 @@
 namespace Spatie\Health\Checks\Checks;
 
 use Exception;
-use InvalidArgumentException;
 use Laravel\Horizon\Contracts\MasterSupervisorRepository;
 use Spatie\Health\Checks\Check;
 use Spatie\Health\Checks\Result;
@@ -30,11 +29,7 @@ class HorizonCheck extends Check
 
     protected function pingRequestMethod(): string
     {
-        return match (strtoupper(config('health.horizon.heartbeat_method', 'GET'))) {
-            'GET' => 'GET',
-            'POST' => 'POST',
-            default => throw new InvalidArgumentException('The Horizon heartbeat method must be GET or POST.'),
-        };
+        return (string) config('health.horizon.heartbeat_method', 'GET');
     }
 
     public function run(): Result
