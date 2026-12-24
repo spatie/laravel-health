@@ -79,7 +79,7 @@ To monitor your individual scheduled tasks, take a look at [our schedule monitor
 
 The check can be configured to ping a URL when the scheduler is running successfully. This is useful for external monitoring services like Oh Dear, Pingdom, Envoyer heartbeats etc.
 
-If a URL is configured, it will automatically be pinged each time the health checks run via the `ScheduleCheckHeartbeatCommand` in your scheduler at the frequency you've configured. NB!!! The URL will only be pinged if the check passes.
+When the health checks run, `ScheduleCheck` pings the configured URL if the timestamp written by `ScheduleCheckHeartbeatCommand` is recent enough.
 
 The ping is independent of the check's status, so the check may pass but the ping may fail (e.g. the ping URL is malformed or unreachable).
 
@@ -91,7 +91,15 @@ The easiest way to set up pinging is through your `.env` file:
 SCHEDULE_HEARTBEAT_URL=https://your-monitoring-service.com/ping/abc123
 ```
 
-When this URL is set, it will automatically be pinged each time the health checks run via the `ScheduleCheckHeartbeatCommand` in your scheduler at the frequency you've configured.
+### Choosing the HTTP method
+
+The check sends heartbeat requests using `GET` by default. To send a `POST` request with an empty body, set the following environment variable.
+
+```env
+SCHEDULE_HEARTBEAT_METHOD=POST
+```
+
+If you published `config/health.php` before this option was added, add `'heartbeat_method' => env('SCHEDULE_HEARTBEAT_METHOD', 'GET')` to its `schedule` array.
 
 ### Advanced Configuration
 

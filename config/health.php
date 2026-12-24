@@ -142,6 +142,7 @@ return [
      */
     'schedule' => [
         'heartbeat_url' => env('SCHEDULE_HEARTBEAT_URL'),
+        'heartbeat_method' => env('SCHEDULE_HEARTBEAT_METHOD', 'GET'),
     ],
 
     /*
