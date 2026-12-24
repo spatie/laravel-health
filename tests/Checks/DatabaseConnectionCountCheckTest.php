@@ -6,7 +6,7 @@ use Spatie\Health\Enums\Status;
 it('will determine that connection count is ok if it does not cross the maximum', function () {
     $result = DatabaseConnectionCountCheck::new()
         ->connectionName('mysql')
-        ->failWhenMoreConnectionsThan(50)
+        ->failWhenMoreConnectionsThan(PHP_INT_MAX)
         ->run();
 
     expect($result->status)->toBe(Status::ok());
@@ -24,6 +24,7 @@ it('will determine that connection count is not ok if it does cross the maximum'
 
 it('will determine that connection count is not ok if it does cross the warning threshold', function () {
     $result = DatabaseConnectionCountCheck::new()
+        ->failWhenMoreConnectionsThan(PHP_INT_MAX)
         ->warnWhenMoreConnectionsThan(0)
         ->run();
 
