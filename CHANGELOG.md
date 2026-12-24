@@ -2,6 +2,19 @@
 
 All notable changes to `laravel-health` will be documented in this file.
 
+## 1.44.0 - 2026-12-24
+
+### Added
+
+- Allow schedule heartbeats to use an empty POST request with `SCHEDULE_HEARTBEAT_METHOD=POST`. GET remains the default, and stale schedule heartbeats do not send requests.
+- Accept lowercase method names and reject methods other than GET or POST without sending a request. Horizon and other pingable checks keep their existing behavior.
+
+Thanks to @pm-consultancy for [#345](https://github.com/spatie/laravel-health/pull/345).
+
+This release is based on 1.43.0 and contains only #345, its review fixes, a connection-count test isolation fix, the PHPStan baseline adjustment, and this changelog. PHP `^8.2` and Laravel `^11.0|^12.0|^13.0` requirements remain unchanged. Other unreleased runtime changes on main are excluded.
+
+**Full changelog**: https://github.com/spatie/laravel-health/compare/1.43.0...1.44.0
+
 ## 1.43.0 - 2026-12-21
 
 ### Added
