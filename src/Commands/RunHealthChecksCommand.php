@@ -15,6 +15,7 @@ use Spatie\Health\Exceptions\CheckDidNotComplete;
 use Spatie\Health\Health;
 use Spatie\Health\Notifications\Notifiable;
 use Spatie\Health\ResultStores\ResultStore;
+use Throwable;
 
 class RunHealthChecksCommand extends Command
 {
@@ -59,7 +60,7 @@ class RunHealthChecksCommand extends Command
             $this->line('');
             $this->line("Running check: {$check->getLabel()}...");
             $result = $check->run();
-        } catch (Exception $exception) {
+        } catch (Throwable $exception) {
             $exception = CheckDidNotComplete::make($check, $exception);
             report($exception);
 
