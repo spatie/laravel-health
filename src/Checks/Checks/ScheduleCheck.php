@@ -4,6 +4,7 @@ namespace Spatie\Health\Checks\Checks;
 
 use Carbon\Carbon;
 use Composer\InstalledVersions;
+use InvalidArgumentException;
 use Spatie\Health\Checks\Check;
 use Spatie\Health\Checks\Result;
 use Spatie\Health\Traits\Pingable;
@@ -51,7 +52,11 @@ class ScheduleCheck extends Check
 
     protected function pingRequestMethod(): string
     {
-        return (string) config('health.schedule.heartbeat_method', 'GET');
+        return match (strtoupper(config('health.schedule.heartbeat_method', 'GET'))) {
+            'GET' => 'GET',
+            'POST' => 'POST',
+            default => throw new InvalidArgumentException('The schedule heartbeat method must be GET or POST.'),
+        };
     }
 
     public function run(): Result
