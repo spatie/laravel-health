@@ -1,13 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Health\Commands\PauseHealthChecksCommand;
 use Spatie\Health\Commands\RunHealthChecksCommand;
 use Spatie\Health\Enums\Status;
+use Spatie\Health\Exceptions\CheckDidNotComplete;
 use Spatie\Health\Facades\Health;
 use Spatie\Health\Models\HealthCheckResultHistoryItem;
 use Spatie\Health\Notifications\CheckFailedNotification;
+use Spatie\Health\Tests\TestClasses\CheckWithTypeError;
 use Spatie\Health\Tests\TestClasses\CrashingCheck;
 use Spatie\Health\Tests\TestClasses\FakeRedisCheck;
 use Spatie\Health\Tests\TestClasses\FakeUsedDiskSpaceCheck;
@@ -116,6 +119,40 @@ it('will still run checks when there is a failing one', function () {
         ->message->toBeEmpty()
         ->status->toBe(Status::ok()->value)
         ->meta->toBe(['disk_space_used_percentage' => 0]);
+});
+
+it('will still run checks when one throws an error', function () {
+    Exceptions::fake();
+
+    Health::clearChecks()->checks([
+        new CheckWithTypeError,
+        new FakeUsedDiskSpaceCheck,
+    ]);
+
+    artisan(RunHealthChecksCommand::class)
+        ->expectsOutputToContain('This check will always throw a type error')
+        ->assertSuccessful();
+
+    $historyItems = HealthCheckResultHistoryItem::get();
+
+    expect($historyItems)
+        ->toHaveCount(2)
+        ->and($historyItems[0])
+        ->status->toBe(Status::crashed()->value)
+        ->and($historyItems[1])
+        ->status->toBe(Status::ok()->value);
+
+    Exceptions::assertReported(
+        fn (CheckDidNotComplete $exception) => $exception->getPrevious() instanceof TypeError
+    );
+});
+
+it('has an option to let the command fail when a check throws an error', function () {
+    Health::clearChecks()->checks([
+        new CheckWithTypeError,
+    ]);
+
+    artisan('health:check --fail-command-on-failing-check')->assertFailed();
 });
 
 it('stores a redis error and continues running subsequent checks', function () {
