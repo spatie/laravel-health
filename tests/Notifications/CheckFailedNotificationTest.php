@@ -9,6 +9,7 @@ use Spatie\Health\Checks\Result;
 use Spatie\Health\Commands\RunHealthChecksCommand;
 use Spatie\Health\Enums\Status;
 use Spatie\Health\Facades\Health;
+use Spatie\Health\Models\HealthCheckResultHistoryItem;
 use Spatie\Health\Notifications\Channels\TeamsChannel;
 use Spatie\Health\Notifications\CheckFailedNotification;
 use Spatie\Health\Notifications\Notifiable;
@@ -180,6 +181,19 @@ it('delivers health check failures to teams and throttles subsequent notificatio
     TestTime::addHour();
     artisan(RunHealthChecksCommand::class)->assertSuccessful();
     Http::assertSentCount(2);
+});
+
+it('still stores the results when sending the notification fails', function () {
+    Notification::swap(new ChannelManager(app()));
+    Http::fake(['https://example.com/teams-webhook' => Http::response('Rejected', 500)]);
+    config()->set('health.notifications.notifications.'.CheckFailedNotification::class, ['teams']);
+    config()->set('health.notifications.teams.webhook_url', 'https://example.com/teams-webhook');
+
+    registerFailingCheck();
+
+    expect(fn () => artisan(RunHealthChecksCommand::class)->run())->toThrow(RequestException::class);
+
+    expect(HealthCheckResultHistoryItem::count())->toBe(1);
 });
 
 it('does not post to teams when no webhook url is configured', function (?string $webhookUrl) {
