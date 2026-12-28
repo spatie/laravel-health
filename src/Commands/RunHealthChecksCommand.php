@@ -37,12 +37,14 @@ class RunHealthChecksCommand extends Command
 
         $results = $this->runChecks();
 
-        if (! $this->option('no-notification') && config('health.notifications.enabled', false)) {
-            $this->sendNotification($results);
-        }
-
-        if (! $this->option('do-not-store-results')) {
-            $this->storeResults($results);
+        try {
+            if (! $this->option('no-notification') && config('health.notifications.enabled', false)) {
+                $this->sendNotification($results);
+            }
+        } finally {
+            if (! $this->option('do-not-store-results')) {
+                $this->storeResults($results);
+            }
         }
 
         $this->line('');
