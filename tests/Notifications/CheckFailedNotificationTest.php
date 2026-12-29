@@ -10,6 +10,7 @@ use Spatie\Health\Commands\RunHealthChecksCommand;
 use Spatie\Health\Enums\Status;
 use Spatie\Health\Facades\Health;
 use Spatie\Health\Notifications\Channels\TeamsChannel;
+use Spatie\Health\Notifications\Channels\WxPusherChannel;
 use Spatie\Health\Notifications\CheckFailedNotification;
 use Spatie\Health\Notifications\Notifiable;
 use Spatie\Health\Tests\TestClasses\FakeUsedDiskSpaceCheck;
@@ -198,6 +199,85 @@ it('reports a rejected teams webhook request', function (int $status) {
     expect(fn () => (new TeamsChannel)->send(new Notifiable, new CheckFailedNotification([])))
         ->toThrow(RequestException::class);
 })->with([400, 429, 500]);
+
+it('resolves wxpusher alongside other channels', function () {
+    config()->set('health.notifications.notifications.'.CheckFailedNotification::class, ['mail', 'teams', 'wxpusher']);
+
+    expect((new CheckFailedNotification([]))->via())->toBe(['mail', TeamsChannel::class, WxPusherChannel::class]);
+});
+
+it('sends only a generic health alert to wxpusher and respects throttling', function () {
+    Notification::swap(new ChannelManager(app()));
+    Http::fake(['*' => Http::response(['code' => 1000, 'data' => [['code' => 1000]]])]);
+    TestTime::freeze();
+    config()->set('health.notifications.notifications.'.CheckFailedNotification::class, ['wxpusher']);
+    config()->set('health.notifications.wxpusher.spt', 'SPT_example');
+    config()->set('app.name', 'Private app');
+
+    registerFailingCheck();
+
+    artisan(RunHealthChecksCommand::class)->assertSuccessful();
+
+    Http::assertSent(function (Request $request) {
+        return $request->url() === 'https://wxpusher.zjiecode.com/api/send/message/simple-push'
+            && $request->method() === 'POST'
+            && $request->data() === [
+                'spt' => 'SPT_example',
+                'contentType' => 1,
+                'content' => 'Laravel Health: one or more checks reported a warning or failure.',
+            ];
+    });
+
+    artisan(RunHealthChecksCommand::class)->assertSuccessful();
+    Http::assertSentCount(1);
+
+    TestTime::addHour();
+    artisan(RunHealthChecksCommand::class)->assertSuccessful();
+    Http::assertSentCount(2);
+});
+
+it('skips wxpusher when no token is configured', function (?string $spt) {
+    Http::fake();
+    config()->set('health.notifications.wxpusher.spt', $spt);
+
+    (new WxPusherChannel)->send(new Notifiable, new CheckFailedNotification([]));
+
+    Http::assertNothingSent();
+})->with(['', null]);
+
+it('rejects malformed or multiple wxpusher tokens locally', function (string $spt) {
+    Http::fake();
+    config()->set('health.notifications.wxpusher.spt', $spt);
+
+    expect(fn () => (new WxPusherChannel)->send(new Notifiable, new CheckFailedNotification([])))
+        ->toThrow(InvalidArgumentException::class, 'WxPusher requires one Simple Push Token.');
+
+    Http::assertNothingSent();
+})->with(['APP_example', 'SPT_', 'SPT_one,SPT_two']);
+
+it('checks both wxpusher acknowledgements', function (array|string $response) {
+    Http::fake(['*' => Http::response($response)]);
+    config()->set('health.notifications.wxpusher.spt', 'SPT_example');
+
+    expect(fn () => (new WxPusherChannel)->send(new Notifiable, new CheckFailedNotification([])))
+        ->toThrow(RuntimeException::class, 'WxPusher did not confirm the notification.');
+})->with([
+    'malformed JSON' => ['invalid'],
+    'request rejected' => [['code' => 1001, 'msg' => 'SPT_example']],
+    'request marked unsuccessful' => [['code' => 1000, 'success' => false, 'data' => [['code' => 1000]]]],
+    'missing recipient' => [['code' => 1000, 'data' => []]],
+    'multiple recipients' => [['code' => 1000, 'data' => [['code' => 1000], ['code' => 1000]]]],
+    'recipient rejected' => [['code' => 1000, 'data' => [['code' => 1001]]]],
+    'recipient marked unsuccessful' => [['code' => 1000, 'data' => [['code' => 1000, 'success' => false]]]],
+]);
+
+it('does not include the wxpusher response in HTTP errors', function (int $status) {
+    Http::fake(['*' => Http::response('SPT_example', $status)]);
+    config()->set('health.notifications.wxpusher.spt', 'SPT_example');
+
+    expect(fn () => (new WxPusherChannel)->send(new Notifiable, new CheckFailedNotification([])))
+        ->toThrow(RuntimeException::class, "WxPusher returned HTTP {$status}.");
+})->with([307, 401, 500]);
 
 function registerPassingCheck()
 {

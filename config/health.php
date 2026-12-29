@@ -33,7 +33,7 @@ return [
     ],
 
     /*
-     * You can get notified when specific events occur. Out of the box you can use 'mail', 'slack' and 'teams'.
+     * You can get notified when specific events occur. Out of the box you can use 'mail', 'slack', 'teams' and 'wxpusher'.
      * For Slack you need to install laravel/slack-notification-channel.
      */
     'notifications' => [
@@ -97,6 +97,10 @@ return [
              * Adaptive Card.
              */
             'webhook_url' => env('HEALTH_TEAMS_WEBHOOK_URL', ''),
+        ],
+
+        'wxpusher' => [
+            'spt' => env('HEALTH_WXPUSHER_SPT', ''),
         ],
     ],
 
