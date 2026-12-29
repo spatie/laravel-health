@@ -11,6 +11,7 @@ use Illuminate\Notifications\Notification;
 use Spatie\Health\Checks\Result;
 use Spatie\Health\Enums\Status;
 use Spatie\Health\Notifications\Channels\TeamsChannel;
+use Spatie\Health\Notifications\Channels\WxPusherChannel;
 
 class CheckFailedNotification extends Notification
 {
@@ -24,7 +25,11 @@ class CheckFailedNotification extends Notification
         $notificationChannels = config('health.notifications.notifications.'.static::class);
 
         return array_map(
-            fn (string $channel) => $channel === 'teams' ? TeamsChannel::class : $channel,
+            fn (string $channel) => match ($channel) {
+                'teams' => TeamsChannel::class,
+                'wxpusher' => WxPusherChannel::class,
+                default => $channel,
+            },
             array_filter($notificationChannels),
         );
     }
@@ -63,6 +68,11 @@ class CheckFailedNotification extends Notification
         $cache->set($cacheKey, now()->timestamp);
 
         return true;
+    }
+
+    public function toWxPusher(): string
+    {
+        return trans('health::notifications.check_failed_wxpusher_message');
     }
 
     public function toMail(): MailMessage

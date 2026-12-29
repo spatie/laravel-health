@@ -24,6 +24,11 @@ class Notifiable
         return config('health.notifications.teams.webhook_url');
     }
 
+    public function routeNotificationForWxPusher(): ?string
+    {
+        return config('health.notifications.wxpusher.spt');
+    }
+
     public function getKey(): int
     {
         return 1;
